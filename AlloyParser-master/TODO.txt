@@ -1,0 +1,92 @@
+01/21/2019:
+
+An interesting direction is to use formulas to assign suspiciousness
+scores for Unsat Core based technique.  We can treat nodes highlighted
+by the unsat core in the failing unsatisfiable tests and nodes covered
+by failing satisfiable tests as nodes covered by failing tests.  This
+would hopefully help improve the coverage-based technique and the
+hybrid technique.  We can try this idea if this paper is rejected by
+ISSTA 2019.
+
+ 2700 CPU hours
+
+ + Finished:
+   aws1: coveragefl tarantula
+   aws2: coveragefl ochiai
+   aws3: coveragefl op2
+   aws4: unsatfl
+   aws5: satunsatfl
+   aws1: hybridfl tarantula 0.8
+   aws2: hybridfl op2 0.8
+   aws3: hybridfl tarantula 0.9
+   aws4: hybridfl op2 0.9
+   aws5: hybridfl tarantula 0.6
+   aws6: mutationfl tarantula
+   aws7: mutationfl ochiai
+   aws8: mutationfl op2
+   aws9: hybridfl ochiai 1.0
+   aws10: hybridfl ochiai 0.9
+   aws11: hybridfl ochiai 0.8
+   aws12: hybridfl ochiai 0.7
+   aws13: hybridfl ochiai 0.6
+   aws14: hybridfl ochiai 0.5
+   aws15: hybridfl ochiai 0.4
+   aws16: hybridfl ochiai 0.3
+   aws17: hybridfl ochiai 0.2
+   aws18: hybridfl ochiai 0.1
+   aws19: hybridfl tarantula 0.7
+   aws20: hybridfl op2 0.7
+
+Alessandro Orso
+Tevfik Bultan
+Satish Chandra
+Jane Cleland-Huang
+
+ + If the paper gets rejected, then I should collect results for all
+ formulas and thresholds all at once so we don't need to launch too
+ many machines.  We should also rerun the experiment because we change
+ the correct behavior of fsm.als.
+
+ + Test with full valuations can be converted between sat and unsat.
+ This is good for the Unsat Core technique which we should implement
+ in the future.
+ 
+ + Threads to Validity.  Recent study (Evaluating and improving fault
+ localization) shows that mutant faults may not be good for fault
+ localization in imperative languages.  But we are not sure if it
+ still holds for declarative languages like Alloy.
+
+ + What is a statement in Alloy?  Do we use the number of AST node to
+ compute effectiveness?
+
+ + Check why there is NoMatch case.
+
+ NoMatch happens when (1) there is no operator to mutate the fault
+ because we don't want to mutate a mutant back to the correct
+ model. (2) the design of operator may not always be revertible (a & b
+ || c => a & b & c => a || b || c) (3) mutating the fault results in
+ equivalent model.
+
+ + Design RQ for the paper.
+
+ RQ1: How effective is the mutation based fault localization approach
+ when it is applied to artificial faults and real faults?  Consider
+ only the number of mutations for each model.
+
+ Use mutation based test generation to get tests.
+
+ RQ2: How is the effectiveness of mutation based fault localization
+ technique affected by the size of tests? (10%,20%,30%,40%,50%,100%)
+
+ RQ3: How does the test generation technique (mutation based or
+ semi-automated) affect mutation based fault localization technique?
+
+ RQ4: What is the time performance of mutation based fault
+ localization technique?
+
+ - Manually check student solutions and see if the result can help
+ repairing.
+
+ - Sometimes the skolem does not show up.  From my experiment, the
+ model using run { pred } does not give skolem but the model using
+ check { assert } gives skolem.

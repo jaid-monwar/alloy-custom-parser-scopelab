@@ -1,0 +1,17 @@
+Items: 
+
+1. Add support for temporal operators 
+
+a. Binary: until | releases | since | triggered  
+
+b. Unary: always | eventually | after | before | historically | once 
+
+2. Add support for mutable signatures and relations (var keyword) 
+
+3. Remove NOOP wrapper 
+
+Deliverable:  
+
+1. Read in and parse a temporal model, print it out using PrettyStringVisitor within the code base to demonstrate it is working 
+
+2. Highlight the differences between Alloy’s AST parsed in and this parser’s AST formation. Pick a formula and break down what type of objects the different portions would get saved as 
