@@ -1,0 +1,542 @@
+open util/ordering [State] as so
+open util/ordering [Mutex] as mo
+pred test103 {
+some disj Process0: Process {some disj Mutex0, Mutex1, Mutex2: Mutex {some disj State0, State1, State2: State {
+Process = Process0
+Mutex = Mutex0 + Mutex1 + Mutex2
+State = State0 + State1 + State2
+holds = State1->Process0->Mutex0 + State2->Process0->Mutex0 + State2->Process0->Mutex1
+no waits
+so/first = State0
+so/next = State0->State1 + State1->State2
+mo/first = Mutex0
+mo/next = Mutex0->Mutex1 + Mutex1->Mutex2
+GrabOrRelease[]
+}}}
+}
+run test103 for 3 expect 1
+pred test91 {
+some disj Process0, Process1: Process {some disj Mutex0, Mutex1, Mutex2: Mutex {some disj State0, State1, State2: State {
+Process = Process0 + Process1
+Mutex = Mutex0 + Mutex1 + Mutex2
+State = State0 + State1 + State2
+holds = State0->Process1->Mutex0 + State0->Process1->Mutex1 + State0->Process1->Mutex2 + State1->Process0->Mutex2 + State2->Process0->Mutex2 + State2->Process1->Mutex0
+waits = State0->Process1->Mutex0 + State0->Process1->Mutex1 + State0->Process1->Mutex2
+so/first = State0
+so/next = State0->State1 + State1->State2
+mo/first = Mutex0
+mo/next = Mutex0->Mutex1 + Mutex1->Mutex2
+ReleaseMutex[State2,Process1,Mutex0,State1]
+}}}
+}
+run test91 for 3 expect 1
+pred test7 {
+some disj Process0, Process1: Process {some disj Mutex0, Mutex1, Mutex2: Mutex {some disj State0, State1, State2: State {
+Process = Process0 + Process1
+Mutex = Mutex0 + Mutex1 + Mutex2
+State = State0 + State1 + State2
+holds = State0->Process1->Mutex1 + State2->Process0->Mutex0
+waits = State0->Process0->Mutex0 + State0->Process0->Mutex1 + State0->Process1->Mutex2 + State2->Process0->Mutex0 + State2->Process0->Mutex1
+so/first = State0
+so/next = State0->State1 + State1->State2
+mo/first = Mutex0
+mo/next = Mutex0->Mutex1 + Mutex1->Mutex2
+Initial[State1]
+}}}
+}
+run test7 for 3 expect 1
+pred test74 {
+some disj Process0, Process1: Process {some disj Mutex0, Mutex1, Mutex2: Mutex {some disj State0, State1, State2: State {
+Process = Process0 + Process1
+Mutex = Mutex0 + Mutex1 + Mutex2
+State = State0 + State1 + State2
+holds = State0->Process1->Mutex0 + State0->Process1->Mutex1 + State0->Process1->Mutex2 + State1->Process1->Mutex0 + State1->Process1->Mutex1 + State1->Process1->Mutex2 + State2->Process0->Mutex2 + State2->Process1->Mutex0 + State2->Process1->Mutex1
+waits = State0->Process1->Mutex0 + State0->Process1->Mutex1 + State0->Process1->Mutex2
+so/first = State0
+so/next = State0->State1 + State1->State2
+mo/first = Mutex0
+mo/next = Mutex0->Mutex1 + Mutex1->Mutex2
+ReleaseMutex[State1,Process1,Mutex2,State2]
+}}}
+}
+run test74 for 3 expect 0
+pred test25 {
+some disj Process0, Process1: Process {some disj Mutex0, Mutex1, Mutex2: Mutex {some disj State0, State1, State2: State {
+Process = Process0 + Process1
+Mutex = Mutex0 + Mutex1 + Mutex2
+State = State0 + State1 + State2
+holds = State0->Process1->Mutex0 + State0->Process1->Mutex1 + State0->Process1->Mutex2 + State1->Process0->Mutex1 + State1->Process1->Mutex2 + State2->Process0->Mutex1
+waits = State0->Process1->Mutex0 + State0->Process1->Mutex1 + State0->Process1->Mutex2
+so/first = State0
+so/next = State0->State1 + State1->State2
+mo/first = Mutex0
+mo/next = Mutex0->Mutex1 + Mutex1->Mutex2
+GrabMutex[State2,Process1,Mutex2,State1]
+}}}
+}
+run test25 for 3 expect 1
+pred test42 {
+some disj Process0, Process1, Process2: Process {some disj Mutex0, Mutex1, Mutex2: Mutex {some disj State0, State1, State2: State {
+Process = Process0 + Process1 + Process2
+Mutex = Mutex0 + Mutex1 + Mutex2
+State = State0 + State1 + State2
+holds = State0->Process0->Mutex0 + State0->Process1->Mutex0 + State1->Process2->Mutex0 + State1->Process2->Mutex1 + State1->Process2->Mutex2 + State2->Process0->Mutex0 + State2->Process1->Mutex0
+waits = State0->Process2->Mutex0 + State1->Process2->Mutex0 + State1->Process2->Mutex1 + State1->Process2->Mutex2
+so/first = State0
+so/next = State0->State1 + State1->State2
+mo/first = Mutex0
+mo/next = Mutex0->Mutex1 + Mutex1->Mutex2
+GrabMutex[State2,Process2,Mutex0,State0]
+}}}
+}
+run test42 for 3 expect 1
+pred test84 {
+some disj Process0, Process1: Process {some disj Mutex0, Mutex1, Mutex2: Mutex {some disj State0, State1, State2: State {
+Process = Process0 + Process1
+Mutex = Mutex0 + Mutex1 + Mutex2
+State = State0 + State1 + State2
+holds = State0->Process1->Mutex0 + State1->Process1->Mutex0 + State1->Process1->Mutex1 + State1->Process1->Mutex2 + State2->Process0->Mutex0
+waits = State0->Process0->Mutex0 + State1->Process1->Mutex0 + State1->Process1->Mutex1 + State1->Process1->Mutex2 + State2->Process0->Mutex0
+so/first = State0
+so/next = State0->State1 + State1->State2
+mo/first = Mutex0
+mo/next = Mutex0->Mutex1 + Mutex1->Mutex2
+ReleaseMutex[State0,Process1,Mutex0,State2]
+}}}
+}
+run test84 for 3 expect 0
+pred test6 {
+some disj Process0, Process1: Process {some disj Mutex0, Mutex1, Mutex2: Mutex {some disj State0, State1, State2: State {
+Process = Process0 + Process1
+Mutex = Mutex0 + Mutex1 + Mutex2
+State = State0 + State1 + State2
+holds = State0->Process1->Mutex0 + State2->Process0->Mutex1
+waits = State0->Process1->Mutex0 + State0->Process1->Mutex1 + State0->Process1->Mutex2 + State1->Process0->Mutex1 + State2->Process0->Mutex0 + State2->Process0->Mutex1
+so/first = State0
+so/next = State0->State1 + State1->State2
+mo/first = Mutex0
+mo/next = Mutex0->Mutex1 + Mutex1->Mutex2
+Initial[State1]
+}}}
+}
+run test6 for 3 expect 0
+pred test57 {
+some disj Process0: Process {some disj Mutex0, Mutex1, Mutex2: Mutex {some disj State0, State1, State2: State {
+Process = Process0
+Mutex = Mutex0 + Mutex1 + Mutex2
+State = State0 + State1 + State2
+holds = State0->Process0->Mutex0 + State0->Process0->Mutex1 + State0->Process0->Mutex2 + State1->Process0->Mutex0 + State1->Process0->Mutex1 + State1->Process0->Mutex2 + State2->Process0->Mutex0 + State2->Process0->Mutex1 + State2->Process0->Mutex2
+waits = State0->Process0->Mutex0 + State0->Process0->Mutex1 + State0->Process0->Mutex2 + State1->Process0->Mutex0 + State1->Process0->Mutex1 + State1->Process0->Mutex2 + State2->Process0->Mutex0 + State2->Process0->Mutex1 + State2->Process0->Mutex2
+so/first = State0
+so/next = State0->State1 + State1->State2
+mo/first = Mutex0
+mo/next = Mutex0->Mutex1 + Mutex1->Mutex2
+ReleaseMutex[State2,Process0,Mutex2,State2]
+}}}
+}
+run test57 for 3 expect 0
+pred test51 {
+some disj Process0, Process1: Process {some disj Mutex0, Mutex1, Mutex2: Mutex {some disj State0, State1, State2: State {
+Process = Process0 + Process1
+Mutex = Mutex0 + Mutex1 + Mutex2
+State = State0 + State1 + State2
+holds = State0->Process0->Mutex2 + State0->Process1->Mutex1 + State1->Process0->Mutex0 + State1->Process0->Mutex2 + State1->Process1->Mutex1 + State2->Process0->Mutex0 + State2->Process0->Mutex2 + State2->Process1->Mutex1
+waits = State0->Process0->Mutex0 + State0->Process1->Mutex2 + State2->Process0->Mutex0 + State2->Process1->Mutex2
+so/first = State0
+so/next = State0->State1 + State1->State2
+mo/first = Mutex0
+mo/next = Mutex0->Mutex1 + Mutex1->Mutex2
+GrabMutex[State1,Process1,Mutex2,State2]
+}}}
+}
+run test51 for 3 expect 0
+pred test8 {
+some disj Process0: Process {some disj Mutex0, Mutex1, Mutex2: Mutex {some disj State0, State1, State2: State {
+Process = Process0
+Mutex = Mutex0 + Mutex1 + Mutex2
+State = State0 + State1 + State2
+holds = State0->Process0->Mutex0 + State0->Process0->Mutex1 + State0->Process0->Mutex2 + State1->Process0->Mutex0 + State1->Process0->Mutex1 + State1->Process0->Mutex2 + State2->Process0->Mutex0 + State2->Process0->Mutex1 + State2->Process0->Mutex2
+waits = State0->Process0->Mutex0 + State0->Process0->Mutex1 + State0->Process0->Mutex2 + State1->Process0->Mutex0 + State1->Process0->Mutex1 + State1->Process0->Mutex2 + State2->Process0->Mutex0 + State2->Process0->Mutex1
+so/first = State0
+so/next = State0->State1 + State1->State2
+mo/first = Mutex0
+mo/next = Mutex0->Mutex1 + Mutex1->Mutex2
+Initial[State2]
+}}}
+}
+run test8 for 3 expect 0
+pred test116 {
+some disj Process0, Process1: Process {some disj Mutex0, Mutex1, Mutex2: Mutex {some disj State0, State1, State2: State {
+Process = Process0 + Process1
+Mutex = Mutex0 + Mutex1 + Mutex2
+State = State0 + State1 + State2
+holds = State0->Process1->Mutex0 + State0->Process1->Mutex1 + State0->Process1->Mutex2 + State1->Process1->Mutex0 + State1->Process1->Mutex1 + State1->Process1->Mutex2 + State2->Process1->Mutex0 + State2->Process1->Mutex1 + State2->Process1->Mutex2
+waits = State0->Process0->Mutex1 + State0->Process1->Mutex0 + State0->Process1->Mutex2 + State1->Process0->Mutex1 + State1->Process1->Mutex0 + State1->Process1->Mutex2 + State2->Process1->Mutex0 + State2->Process1->Mutex1
+so/first = State0
+so/next = State0->State1 + State1->State2
+mo/first = Mutex0
+mo/next = Mutex0->Mutex1 + Mutex1->Mutex2
+Deadlock[]
+}}}
+}
+run test116 for 3 expect 1
+pred test17 {
+some disj Process0: Process {some disj Mutex0, Mutex1, Mutex2: Mutex {some disj State0, State1, State2: State {
+Process = Process0
+Mutex = Mutex0 + Mutex1 + Mutex2
+State = State0 + State1 + State2
+holds = State0->Process0->Mutex0 + State0->Process0->Mutex1 + State0->Process0->Mutex2 + State1->Process0->Mutex0 + State1->Process0->Mutex1 + State1->Process0->Mutex2 + State2->Process0->Mutex0 + State2->Process0->Mutex1 + State2->Process0->Mutex2
+waits = State0->Process0->Mutex0 + State0->Process0->Mutex1 + State0->Process0->Mutex2 + State1->Process0->Mutex0 + State1->Process0->Mutex1 + State1->Process0->Mutex2 + State2->Process0->Mutex0 + State2->Process0->Mutex1
+so/first = State0
+so/next = State0->State1 + State1->State2
+mo/first = Mutex0
+mo/next = Mutex0->Mutex1 + Mutex1->Mutex2
+IsStalled[State2,Process0]
+}}}
+}
+run test17 for 3 expect 1
+pred test32 {
+some disj Process0, Process1: Process {some disj Mutex0, Mutex1, Mutex2: Mutex {some disj State0, State1, State2: State {
+Process = Process0 + Process1
+Mutex = Mutex0 + Mutex1 + Mutex2
+State = State0 + State1 + State2
+holds = State0->Process0->Mutex1 + State0->Process0->Mutex2 + State1->Process1->Mutex0 + State1->Process1->Mutex1 + State1->Process1->Mutex2 + State2->Process1->Mutex0 + State2->Process1->Mutex1 + State2->Process1->Mutex2
+waits = State1->Process1->Mutex0 + State1->Process1->Mutex1 + State1->Process1->Mutex2 + State2->Process1->Mutex0 + State2->Process1->Mutex1
+so/first = State0
+so/next = State0->State1 + State1->State2
+mo/first = Mutex0
+mo/next = Mutex0->Mutex1 + Mutex1->Mutex2
+GrabMutex[State0,Process1,Mutex0,State0]
+}}}
+}
+run test32 for 3 expect 0
+pred test65 {
+some disj Process0, Process1: Process {some disj Mutex0, Mutex1, Mutex2: Mutex {some disj State0, State1, State2: State {
+Process = Process0 + Process1
+Mutex = Mutex0 + Mutex1 + Mutex2
+State = State0 + State1 + State2
+holds = State0->Process0->Mutex2 + State0->Process1->Mutex0 + State0->Process1->Mutex1 + State1->Process1->Mutex0 + State1->Process1->Mutex1 + State1->Process1->Mutex2 + State2->Process0->Mutex2 + State2->Process1->Mutex0
+waits = State0->Process0->Mutex0 + State0->Process0->Mutex2 + State1->Process1->Mutex0 + State1->Process1->Mutex1 + State1->Process1->Mutex2 + State2->Process0->Mutex0 + State2->Process0->Mutex2
+so/first = State0
+so/next = State0->State1 + State1->State2
+mo/first = Mutex0
+mo/next = Mutex0->Mutex1 + Mutex1->Mutex2
+ReleaseMutex[State0,Process1,Mutex1,State2]
+}}}
+}
+run test65 for 3 expect 1
+pred test20 {
+some disj Process0: Process {some disj Mutex0, Mutex1, Mutex2: Mutex {some disj State0, State1, State2: State {
+Process = Process0
+Mutex = Mutex0 + Mutex1 + Mutex2
+State = State0 + State1 + State2
+holds = State0->Process0->Mutex0 + State0->Process0->Mutex1 + State0->Process0->Mutex2 + State1->Process0->Mutex0 + State1->Process0->Mutex1 + State1->Process0->Mutex2 + State2->Process0->Mutex0 + State2->Process0->Mutex1
+waits = State1->Process0->Mutex0 + State1->Process0->Mutex1 + State1->Process0->Mutex2 + State2->Process0->Mutex0
+so/first = State0
+so/next = State0->State1 + State1->State2
+mo/first = Mutex0
+mo/next = Mutex0->Mutex1 + Mutex1->Mutex2
+GrabMutex[State2,Process0,Mutex2,State0]
+}}}
+}
+run test20 for 3 expect 0
+pred test68 {
+some disj Process0, Process1: Process {some disj Mutex0, Mutex1, Mutex2: Mutex {some disj State0, State1, State2: State {
+Process = Process0 + Process1
+Mutex = Mutex0 + Mutex1 + Mutex2
+State = State0 + State1 + State2
+holds = State0->Process1->Mutex0 + State0->Process1->Mutex1 + State0->Process1->Mutex2 + State1->Process0->Mutex0 + State1->Process0->Mutex1 + State1->Process1->Mutex1 + State1->Process1->Mutex2 + State2->Process0->Mutex0 + State2->Process0->Mutex1 + State2->Process1->Mutex2
+waits = State0->Process1->Mutex0 + State0->Process1->Mutex1 + State0->Process1->Mutex2 + State1->Process0->Mutex1
+so/first = State0
+so/next = State0->State1 + State1->State2
+mo/first = Mutex0
+mo/next = Mutex0->Mutex1 + Mutex1->Mutex2
+ReleaseMutex[State1,Process1,Mutex1,State2]
+}}}
+}
+run test68 for 3 expect 1
+pred test49 {
+some disj Process0, Process1: Process {some disj Mutex0, Mutex1, Mutex2: Mutex {some disj State0, State1, State2: State {
+Process = Process0 + Process1
+Mutex = Mutex0 + Mutex1 + Mutex2
+State = State0 + State1 + State2
+holds = State0->Process0->Mutex2 + State0->Process1->Mutex0 + State0->Process1->Mutex1 + State1->Process0->Mutex1 + State1->Process0->Mutex2 + State1->Process1->Mutex0 + State2->Process0->Mutex1 + State2->Process0->Mutex2 + State2->Process1->Mutex0
+waits = State0->Process0->Mutex0 + State1->Process0->Mutex2 + State2->Process1->Mutex1
+so/first = State0
+so/next = State0->State1 + State1->State2
+mo/first = Mutex0
+mo/next = Mutex0->Mutex1 + Mutex1->Mutex2
+GrabMutex[State1,Process1,Mutex1,State2]
+}}}
+}
+run test49 for 3 expect 0
+pred test101 {
+some disj Process0: Process {some disj Mutex0, Mutex1, Mutex2: Mutex {some disj State0, State1, State2: State {
+Process = Process0
+Mutex = Mutex0 + Mutex1 + Mutex2
+State = State0 + State1 + State2
+holds = State2->Process0->Mutex0
+no waits
+so/first = State0
+so/next = State0->State1 + State1->State2
+mo/first = Mutex0
+mo/next = Mutex0->Mutex1 + Mutex1->Mutex2
+GrabOrRelease[]
+}}}
+}
+run test101 for 3 expect 1
+pred test92 {
+some disj Process0, Process1: Process {some disj Mutex0, Mutex1, Mutex2: Mutex {some disj State0, State1, State2: State {
+Process = Process0 + Process1
+Mutex = Mutex0 + Mutex1 + Mutex2
+State = State0 + State1 + State2
+holds = State0->Process1->Mutex0 + State0->Process1->Mutex1 + State0->Process1->Mutex2 + State1->Process0->Mutex0 + State1->Process0->Mutex2 + State1->Process1->Mutex1 + State2->Process0->Mutex0 + State2->Process0->Mutex2
+waits = State0->Process1->Mutex0 + State0->Process1->Mutex1 + State0->Process1->Mutex2 + State1->Process0->Mutex0 + State2->Process0->Mutex0
+so/first = State0
+so/next = State0->State1 + State1->State2
+mo/first = Mutex0
+mo/next = Mutex0->Mutex1 + Mutex1->Mutex2
+ReleaseMutex[State1,Process1,Mutex1,State2]
+}}}
+}
+run test92 for 3 expect 1
+pred test59 {
+some disj Process0, Process1, Process2: Process {some disj Mutex0, Mutex1, Mutex2: Mutex {some disj State0, State1, State2: State {
+Process = Process0 + Process1 + Process2
+Mutex = Mutex0 + Mutex1 + Mutex2
+State = State0 + State1 + State2
+holds = State0->Process1->Mutex1 + State0->Process2->Mutex0 + State0->Process2->Mutex1 + State0->Process2->Mutex2 + State1->Process0->Mutex0 + State1->Process2->Mutex1 + State1->Process2->Mutex2 + State2->Process0->Mutex0 + State2->Process1->Mutex0 + State2->Process2->Mutex1 + State2->Process2->Mutex2
+waits = State0->Process2->Mutex0 + State0->Process2->Mutex1 + State0->Process2->Mutex2 + State1->Process1->Mutex0 + State2->Process0->Mutex0 + State2->Process1->Mutex0
+so/first = State0
+so/next = State0->State1 + State1->State2
+mo/first = Mutex0
+mo/next = Mutex0->Mutex1 + Mutex1->Mutex2
+ReleaseMutex[State2,Process2,Mutex0,State1]
+}}}
+}
+run test59 for 3 expect 0
+pred test78 {
+some disj Process0, Process1: Process {some disj Mutex0, Mutex1, Mutex2: Mutex {some disj State0, State1, State2: State {
+Process = Process0 + Process1
+Mutex = Mutex0 + Mutex1 + Mutex2
+State = State0 + State1 + State2
+holds = State0->Process1->Mutex0 + State0->Process1->Mutex1 + State1->Process1->Mutex0 + State1->Process1->Mutex1 + State1->Process1->Mutex2 + State2->Process1->Mutex0
+waits = State1->Process1->Mutex0 + State1->Process1->Mutex1 + State1->Process1->Mutex2 + State2->Process0->Mutex1
+so/first = State0
+so/next = State0->State1 + State1->State2
+mo/first = Mutex0
+mo/next = Mutex0->Mutex1 + Mutex1->Mutex2
+ReleaseMutex[State0,Process1,Mutex1,State2]
+}}}
+}
+run test78 for 3 expect 0
+pred test114 {
+some disj Process0, Process1: Process {some disj Mutex0, Mutex1, Mutex2: Mutex {some disj State0, State1, State2: State {
+Process = Process0 + Process1
+Mutex = Mutex0 + Mutex1 + Mutex2
+State = State0 + State1 + State2
+holds = State0->Process1->Mutex0 + State0->Process1->Mutex1 + State0->Process1->Mutex2 + State1->Process1->Mutex0 + State1->Process1->Mutex1 + State1->Process1->Mutex2 + State2->Process1->Mutex0 + State2->Process1->Mutex1 + State2->Process1->Mutex2
+waits = State0->Process0->Mutex1 + State0->Process1->Mutex0 + State0->Process1->Mutex2 + State1->Process0->Mutex0 + State1->Process1->Mutex1 + State1->Process1->Mutex2 + State2->Process0->Mutex2 + State2->Process1->Mutex0 + State2->Process1->Mutex1
+so/first = State0
+so/next = State0->State1 + State1->State2
+mo/first = Mutex0
+mo/next = Mutex0->Mutex1 + Mutex1->Mutex2
+Deadlock[]
+}}}
+}
+run test114 for 3 expect 1
+pred test79 {
+some disj Process0, Process1, Process2: Process {some disj Mutex0, Mutex1, Mutex2: Mutex {some disj State0, State1, State2: State {
+Process = Process0 + Process1 + Process2
+Mutex = Mutex0 + Mutex1 + Mutex2
+State = State0 + State1 + State2
+holds = State0->Process2->Mutex0 + State0->Process2->Mutex1 + State0->Process2->Mutex2 + State1->Process1->Mutex2 + State1->Process2->Mutex0 + State2->Process0->Mutex0 + State2->Process1->Mutex2
+waits = State0->Process2->Mutex0 + State0->Process2->Mutex1 + State0->Process2->Mutex2 + State1->Process0->Mutex0 + State1->Process1->Mutex0 + State2->Process1->Mutex0
+so/first = State0
+so/next = State0->State1 + State1->State2
+mo/first = Mutex0
+mo/next = Mutex0->Mutex1 + Mutex1->Mutex2
+ReleaseMutex[State1,Process2,Mutex0,State2]
+}}}
+}
+run test79 for 3 expect 1
+pred test77 {
+some disj Process0: Process {some disj Mutex0, Mutex1, Mutex2: Mutex {some disj State0, State1, State2: State {
+Process = Process0
+Mutex = Mutex0 + Mutex1 + Mutex2
+State = State0 + State1 + State2
+holds = State1->Process0->Mutex0 + State1->Process0->Mutex1 + State1->Process0->Mutex2 + State2->Process0->Mutex2
+waits = State1->Process0->Mutex0 + State1->Process0->Mutex1 + State1->Process0->Mutex2
+so/first = State0
+so/next = State0->State1 + State1->State2
+mo/first = Mutex0
+mo/next = Mutex0->Mutex1 + Mutex1->Mutex2
+ReleaseMutex[State2,Process0,Mutex2,State0]
+}}}
+}
+run test77 for 3 expect 1
+pred test5 {
+some disj Process0: Process {some disj Mutex0, Mutex1, Mutex2: Mutex {some disj State0, State1, State2: State {
+Process = Process0
+Mutex = Mutex0 + Mutex1 + Mutex2
+State = State0 + State1 + State2
+holds = State0->Process0->Mutex0 + State0->Process0->Mutex1 + State0->Process0->Mutex2 + State1->Process0->Mutex0 + State1->Process0->Mutex1 + State1->Process0->Mutex2 + State2->Process0->Mutex0 + State2->Process0->Mutex1 + State2->Process0->Mutex2
+waits = State0->Process0->Mutex0 + State0->Process0->Mutex1 + State0->Process0->Mutex2 + State1->Process0->Mutex0 + State1->Process0->Mutex1 + State1->Process0->Mutex2 + State2->Process0->Mutex0 + State2->Process0->Mutex1
+so/first = State0
+so/next = State0->State1 + State1->State2
+mo/first = Mutex0
+mo/next = Mutex0->Mutex1 + Mutex1->Mutex2
+Initial[State0]
+}}}
+}
+run test5 for 3 expect 0
+pred test115 {
+some disj Process0: Process {some disj Mutex0, Mutex1, Mutex2: Mutex {some disj State0, State1, State2: State {
+Process = Process0
+Mutex = Mutex0 + Mutex1 + Mutex2
+State = State0 + State1 + State2
+holds = State0->Process0->Mutex0 + State0->Process0->Mutex1 + State0->Process0->Mutex2 + State1->Process0->Mutex0 + State1->Process0->Mutex1 + State1->Process0->Mutex2 + State2->Process0->Mutex0 + State2->Process0->Mutex1 + State2->Process0->Mutex2
+waits = State0->Process0->Mutex0 + State0->Process0->Mutex1 + State0->Process0->Mutex2 + State1->Process0->Mutex0 + State1->Process0->Mutex1 + State1->Process0->Mutex2 + State2->Process0->Mutex0 + State2->Process0->Mutex1
+so/first = State0
+so/next = State0->State1 + State1->State2
+mo/first = Mutex0
+mo/next = Mutex0->Mutex1 + Mutex1->Mutex2
+Deadlock[]
+}}}
+}
+run test115 for 3 expect 1
+pred test105 {
+some disj Process0: Process {some disj Mutex0, Mutex1, Mutex2: Mutex {some disj State0, State1, State2: State {
+Process = Process0
+Mutex = Mutex0 + Mutex1 + Mutex2
+State = State0 + State1 + State2
+holds = State1->Process0->Mutex2
+no waits
+so/first = State0
+so/next = State0->State1 + State1->State2
+mo/first = Mutex0
+mo/next = Mutex0->Mutex1 + Mutex1->Mutex2
+GrabOrRelease[]
+}}}
+}
+run test105 for 3 expect 1
+pred test98 {
+some disj Process0: Process {some disj Mutex0, Mutex1, Mutex2: Mutex {some disj State0, State1, State2: State {
+Process = Process0
+Mutex = Mutex0 + Mutex1 + Mutex2
+State = State0 + State1 + State2
+holds = State0->Process0->Mutex0 + State0->Process0->Mutex1 + State0->Process0->Mutex2 + State1->Process0->Mutex0 + State1->Process0->Mutex1 + State1->Process0->Mutex2 + State2->Process0->Mutex0 + State2->Process0->Mutex1 + State2->Process0->Mutex2
+waits = State0->Process0->Mutex0 + State0->Process0->Mutex1 + State0->Process0->Mutex2 + State1->Process0->Mutex0 + State1->Process0->Mutex1 + State1->Process0->Mutex2 + State2->Process0->Mutex0 + State2->Process0->Mutex1
+so/first = State0
+so/next = State0->State1 + State1->State2
+mo/first = Mutex0
+mo/next = Mutex0->Mutex1 + Mutex1->Mutex2
+GrabOrRelease[]
+}}}
+}
+run test98 for 3 expect 0
+pred test82 {
+some disj Process0, Process1: Process {some disj Mutex0, Mutex1, Mutex2: Mutex {some disj State0, State1, State2: State {
+Process = Process0 + Process1
+Mutex = Mutex0 + Mutex1 + Mutex2
+State = State0 + State1 + State2
+holds = State0->Process0->Mutex1 + State0->Process1->Mutex0 + State1->Process1->Mutex0 + State1->Process1->Mutex1 + State1->Process1->Mutex2 + State2->Process1->Mutex0 + State2->Process1->Mutex1
+waits = State0->Process0->Mutex1 + State1->Process1->Mutex0 + State1->Process1->Mutex1 + State1->Process1->Mutex2 + State2->Process0->Mutex1
+so/first = State0
+so/next = State0->State1 + State1->State2
+mo/first = Mutex0
+mo/next = Mutex0->Mutex1 + Mutex1->Mutex2
+ReleaseMutex[State2,Process1,Mutex1,State0]
+}}}
+}
+run test82 for 3 expect 0
+pred test15 {
+some disj Process0: Process {some disj Mutex0, Mutex1, Mutex2: Mutex {some disj State0, State1, State2: State {
+Process = Process0
+Mutex = Mutex0 + Mutex1 + Mutex2
+State = State0 + State1 + State2
+holds = State0->Process0->Mutex0 + State0->Process0->Mutex1 + State0->Process0->Mutex2 + State1->Process0->Mutex0 + State1->Process0->Mutex1 + State1->Process0->Mutex2 + State2->Process0->Mutex0 + State2->Process0->Mutex1 + State2->Process0->Mutex2
+waits = State0->Process0->Mutex0 + State0->Process0->Mutex1 + State0->Process0->Mutex2 + State1->Process0->Mutex0 + State1->Process0->Mutex1 + State1->Process0->Mutex2 + State2->Process0->Mutex0 + State2->Process0->Mutex1
+so/first = State0
+so/next = State0->State1 + State1->State2
+mo/first = Mutex0
+mo/next = Mutex0->Mutex1 + Mutex1->Mutex2
+IsStalled[State0,Process0]
+}}}
+}
+run test15 for 3 expect 1
+pred test75 {
+some disj Process0, Process1, Process2: Process {some disj Mutex0, Mutex1, Mutex2: Mutex {some disj State0, State1, State2: State {
+Process = Process0 + Process1 + Process2
+Mutex = Mutex0 + Mutex1 + Mutex2
+State = State0 + State1 + State2
+holds = State1->Process2->Mutex0 + State2->Process1->Mutex1 + State2->Process2->Mutex0 + State2->Process2->Mutex1 + State2->Process2->Mutex2
+waits = State0->Process0->Mutex0 + State2->Process2->Mutex0 + State2->Process2->Mutex1
+so/first = State0
+so/next = State0->State1 + State1->State2
+mo/first = Mutex0
+mo/next = Mutex0->Mutex1 + Mutex1->Mutex2
+ReleaseMutex[State1,Process2,Mutex0,State0]
+}}}
+}
+run test75 for 3 expect 0
+pred test71 {
+some disj Process0, Process1: Process {some disj Mutex0, Mutex1, Mutex2: Mutex {some disj State0, State1, State2: State {
+Process = Process0 + Process1
+Mutex = Mutex0 + Mutex1 + Mutex2
+State = State0 + State1 + State2
+holds = State0->Process0->Mutex0 + State0->Process0->Mutex1 + State1->Process1->Mutex0 + State1->Process1->Mutex1 + State1->Process1->Mutex2 + State2->Process0->Mutex0 + State2->Process0->Mutex1 + State2->Process1->Mutex1
+waits = State0->Process0->Mutex0 + State0->Process0->Mutex2 + State1->Process1->Mutex0 + State1->Process1->Mutex1 + State1->Process1->Mutex2 + State2->Process0->Mutex0 + State2->Process0->Mutex1 + State2->Process0->Mutex2
+so/first = State0
+so/next = State0->State1 + State1->State2
+mo/first = Mutex0
+mo/next = Mutex0->Mutex1 + Mutex1->Mutex2
+ReleaseMutex[State2,Process1,Mutex1,State0]
+}}}
+}
+run test71 for 3 expect 1
+pred test102 {
+some disj Process0: Process {some disj Mutex0, Mutex1, Mutex2: Mutex {some disj State0, State1, State2: State {
+Process = Process0
+Mutex = Mutex0 + Mutex1 + Mutex2
+State = State0 + State1 + State2
+holds = State1->Process0->Mutex0 + State1->Process0->Mutex1 + State1->Process0->Mutex2 + State2->Process0->Mutex0 + State2->Process0->Mutex1 + State2->Process0->Mutex2
+waits = State1->Process0->Mutex0 + State1->Process0->Mutex1 + State1->Process0->Mutex2 + State2->Process0->Mutex0 + State2->Process0->Mutex1 + State2->Process0->Mutex2
+so/first = State0
+so/next = State0->State1 + State1->State2
+mo/first = Mutex0
+mo/next = Mutex0->Mutex1 + Mutex1->Mutex2
+GrabOrRelease[]
+}}}
+}
+run test102 for 3 expect 0
+pred test87 {
+some disj Process0, Process1: Process {some disj Mutex0, Mutex1, Mutex2: Mutex {some disj State0, State1, State2: State {
+Process = Process0 + Process1
+Mutex = Mutex0 + Mutex1 + Mutex2
+State = State0 + State1 + State2
+holds = State0->Process1->Mutex0 + State0->Process1->Mutex1 + State0->Process1->Mutex2 + State1->Process0->Mutex0 + State2->Process0->Mutex0 + State2->Process1->Mutex2
+waits = State0->Process1->Mutex0 + State0->Process1->Mutex1 + State0->Process1->Mutex2 + State1->Process0->Mutex0 + State2->Process0->Mutex0
+so/first = State0
+so/next = State0->State1 + State1->State2
+mo/first = Mutex0
+mo/next = Mutex0->Mutex1 + Mutex1->Mutex2
+ReleaseMutex[State2,Process1,Mutex2,State1]
+}}}
+}
+run test87 for 3 expect 1
+pred test67 {
+some disj Process0, Process1: Process {some disj Mutex0, Mutex1, Mutex2: Mutex {some disj State0, State1, State2: State {
+Process = Process0 + Process1
+Mutex = Mutex0 + Mutex1 + Mutex2
+State = State0 + State1 + State2
+holds = State0->Process1->Mutex0 + State0->Process1->Mutex1 + State0->Process1->Mutex2 + State1->Process0->Mutex0 + State1->Process0->Mutex1 + State1->Process0->Mutex2 + State1->Process1->Mutex1 + State2->Process0->Mutex0 + State2->Process0->Mutex1 + State2->Process0->Mutex2
+waits = State0->Process1->Mutex0 + State0->Process1->Mutex1 + State0->Process1->Mutex2 + State1->Process0->Mutex1
+so/first = State0
+so/next = State0->State1 + State1->State2
+mo/first = Mutex0
+mo/next = Mutex0->Mutex1 + Mutex1->Mutex2
+ReleaseMutex[State1,Process1,Mutex1,State2]
+}}}
+}
+run test67 for 3 expect 1
