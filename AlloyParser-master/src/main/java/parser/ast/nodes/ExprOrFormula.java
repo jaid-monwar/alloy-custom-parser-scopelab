@@ -44,6 +44,12 @@ public abstract class ExprOrFormula extends Node {
         case ONE:
         case SOME:
         case NO:
+        case ALWAYS:
+        case EVENTUALLY:
+        case AFTER:
+        case BEFORE:
+        case HISTORICALLY:
+        case ONCE:
           return new UnaryFormula(parent, unaryExpr);
         case CAST2INT:
         case CAST2SIGINT:
@@ -84,6 +90,10 @@ public abstract class ExprOrFormula extends Node {
         case NOT_IN:
         case AND:
         case OR:
+        case UNTIL:
+        case RELEASES:
+        case SINCE:
+        case TRIGGERED:
           return new BinaryFormula(parent, binaryExpr);
         default:
           // Wrap homogeneous binary relation with NOOP for UOI.

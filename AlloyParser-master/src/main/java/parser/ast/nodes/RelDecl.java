@@ -5,6 +5,7 @@ import static parser.util.AlloyUtil.getFirstNonNOOPChild;
 import edu.mit.csail.sdg.ast.Decl;
 import java.util.List;
 import java.util.stream.Collectors;
+import parser.exception.UnsupportedOptionException;
 
 public abstract class RelDecl extends Node {
 
@@ -15,6 +16,10 @@ public abstract class RelDecl extends Node {
 
   public RelDecl(Node parent, Decl decl) {
     super(parent);
+    if (decl.isVar != null) {
+      throw new UnsupportedOptionException("Mutable fields (var) are not yet supported: "
+          + decl.names);
+    }
     addToNodeMap(decl, this);
     this.disjoint = decl.disjoint != null;
     this.variables = findVariables(decl);

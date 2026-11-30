@@ -2,10 +2,10 @@ package alloyfl.coverage.util;
 
 import edu.mit.csail.sdg.alloy4.Pair;
 import edu.mit.csail.sdg.alloy4.Pos;
+import edu.mit.csail.sdg.ast.Expr;
 import edu.mit.csail.sdg.translator.A4Solution;
-import java.util.ArrayList;
 import java.util.Collection;
-import java.util.List;
+import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
 import parser.ast.nodes.Node;
@@ -16,23 +16,18 @@ public class UnsatAnalyzer {
     if (sol.satisfiable()) {
       throw new RuntimeException("Cannot find highlighted nodes from a satisfiable solution.");
     }
-    List<Node> highlightedNodes = new ArrayList<>();
+    Set<Node> highlightedNodes = new LinkedHashSet<>();
     Map<Object, Node> alloy2aparser = nodeMap.getS2D();
-    Pair<Set<Object>, Set<Object>> nodePair = sol.highLevelCoreNodes();
-    for (Object alloyNode : nodePair.a) {
-      // The node the unsat core reports is inside the analyzed model/file.
-      // Could be null if the model invokes some API outside the file.
-      if (alloyNode != null && alloy2aparser.containsKey(alloyNode)) {
-        highlightedNodes.add(alloy2aparser.get(alloyNode));
+    // The bundled Alloy 5 fork exposed highLevelCoreNodes(). Standard Alloy 6
+    // exposes source spans instead; resolve those against the existing node map.
+    Pair<Set<Pos>, Set<Pos>> core = sol.highLevelCore();
+    Set<Pos> positions = new LinkedHashSet<>(core.a);
+    positions.addAll(core.b);
+    alloy2aparser.forEach((alloyNode, parserNode) -> {
+      if (alloyNode instanceof Expr && positions.contains(((Expr) alloyNode).span())) {
+        highlightedNodes.add(parserNode);
       }
-    }
-    for (Object alloyNode : nodePair.b) {
-      // The node the unsat core reports is inside the analyzed model/file.
-      // Could be null if the model invokes some API outside the file.
-      if (alloyNode != null && alloy2aparser.containsKey(alloyNode)) {
-        highlightedNodes.add(alloy2aparser.get(alloyNode));
-      }
-    }
+    });
 //    printUnsatNodePos(sol);
     return highlightedNodes;
   }

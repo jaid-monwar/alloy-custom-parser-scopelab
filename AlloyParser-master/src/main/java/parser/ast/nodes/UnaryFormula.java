@@ -31,6 +31,18 @@ public class UnaryFormula extends UnaryExprOrFormula {
         return UnaryOp.NO;
       case NOT:
         return UnaryOp.NOT;
+      case ALWAYS:
+        return UnaryOp.ALWAYS;
+      case EVENTUALLY:
+        return UnaryOp.EVENTUALLY;
+      case AFTER:
+        return UnaryOp.AFTER;
+      case BEFORE:
+        return UnaryOp.BEFORE;
+      case HISTORICALLY:
+        return UnaryOp.HISTORICALLY;
+      case ONCE:
+        return UnaryOp.ONCE;
       default:
         throw new UnsupportedOptionException("Unsupported unary operator " + expr.op.toString());
     }
@@ -59,7 +71,13 @@ public class UnaryFormula extends UnaryExprOrFormula {
     ONE("one", Group.QUANTIFIED_OPERATION),
     SOME("some", Group.QUANTIFIED_OPERATION),
     NO("no", Group.QUANTIFIED_OPERATION),
-    NOT("!", Group.OTHER);
+    NOT("!", Group.OTHER),
+    ALWAYS("always", Group.TEMPORAL),
+    EVENTUALLY("eventually", Group.TEMPORAL),
+    AFTER("after", Group.TEMPORAL),
+    BEFORE("before", Group.TEMPORAL),
+    HISTORICALLY("historically", Group.TEMPORAL),
+    ONCE("once", Group.TEMPORAL);
 
     private String label;
     private Group group;
@@ -90,6 +108,8 @@ public class UnaryFormula extends UnaryExprOrFormula {
     public enum Group {
       QUANTIFIED_OPERATION,
       OTHER,
+      // Keep temporal replacements separate from multiplicity and negation mutations.
+      TEMPORAL,
       IGNORED
     }
   }

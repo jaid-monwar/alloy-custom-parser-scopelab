@@ -3,6 +3,7 @@ package parser.ast.nodes;
 import edu.mit.csail.sdg.alloy4.ConstList;
 import edu.mit.csail.sdg.alloy4.Pair;
 import edu.mit.csail.sdg.ast.Command;
+import edu.mit.csail.sdg.ast.Assert;
 import edu.mit.csail.sdg.ast.Expr;
 import edu.mit.csail.sdg.ast.Func;
 import edu.mit.csail.sdg.ast.Sig;
@@ -29,7 +30,7 @@ public class ModelUnit extends Node {
   public ModelUnit(Node parent, CompModule module) {
     super(parent);
     addToNodeMap(module, this);
-    this.moduleDecl = createModuleDecl(module.getModelName());
+    this.moduleDecl = createModuleDecl(module.getModuleName());
     this.openDeclList = createOpenDeclList(module.getOpens());
     this.sigDeclList = createSigDeclList(module.getAllSigs().makeConstList());
     this.predDeclList = new ArrayList<>();
@@ -87,7 +88,7 @@ public class ModelUnit extends Node {
         .collect(Collectors.toList());
   }
 
-  private List<Assertion> createAssertDeclList(ConstList<Pair<String, Expr>> assertDecls) {
+  private List<Assertion> createAssertDeclList(ConstList<Assert> assertDecls) {
     return assertDecls.stream().map(assertDecl -> new Assertion(this, assertDecl))
         .collect(Collectors.toList());
   }

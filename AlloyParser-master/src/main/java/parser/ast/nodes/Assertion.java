@@ -2,6 +2,7 @@ package parser.ast.nodes;
 
 import edu.mit.csail.sdg.alloy4.Pair;
 import edu.mit.csail.sdg.ast.Expr;
+import edu.mit.csail.sdg.ast.Assert;
 import parser.ast.visitor.GenericVisitor;
 import parser.ast.visitor.VoidVisitor;
 
@@ -11,6 +12,11 @@ public class Assertion extends Paragraph {
 
   public Assertion(Node parent, Pair<String, Expr> pair) {
     super(parent, pair);
+  }
+
+  public Assertion(Node parent, Assert assertion) {
+    super(parent, new Pair<>(assertion.label, assertion.expr));
+    addToNodeMap(assertion, this);
   }
 
   public Assertion(Node parent) {

@@ -3,6 +3,9 @@ package parser.ast.nodes;
 
 import edu.mit.csail.sdg.ast.Command;
 import edu.mit.csail.sdg.ast.CommandScope;
+import edu.mit.csail.sdg.ast.ExprVar;
+import edu.mit.csail.sdg.alloy4.Pos;
+import parser.util.StringUtil;
 
 public abstract class Cmd extends Node {
 
@@ -14,7 +17,11 @@ public abstract class Cmd extends Node {
   public Cmd(Node parent, Command cmd) {
     super(parent);
     addToNodeMap(cmd, this);
-    this.name = cmd.label;
+    this.name = cmd.nameExpr instanceof ExprVar
+        ? StringUtil.ignoreLeadingThis(((ExprVar) cmd.nameExpr).label) : cmd.label;
+    if (cmd.pos.equals(Pos.UNKNOWN) && cmd.label.equals("Default")) {
+      this.name = "$$Default";
+    }
     this.scopeAsString = createConstValue(cmd);
     this.expect = cmd.expects;
   }
@@ -36,12 +43,14 @@ public abstract class Cmd extends Node {
       return p.toString();
     }
     boolean first = true;
+    boolean hasTraceScope = cmd.minprefix >= 0 || cmd.maxprefix >= 0;
     StringBuilder sb = new StringBuilder();
-    if (cmd.overall >= 0 && (cmd.bitwidth >= 0 || cmd.maxseq >= 0 || cmd.scope.size() > 0)) {
+    if (cmd.overall >= 0 && (cmd.bitwidth >= 0 || cmd.maxseq >= 0 || cmd.scope.size() > 0
+        || hasTraceScope)) {
       sb.append(" for ").append(cmd.overall).append(" but");
     } else if (cmd.overall >= 0) {
       sb.append(" for ").append(cmd.overall);
-    } else if (cmd.bitwidth >= 0 || cmd.maxseq >= 0 || cmd.scope.size() > 0) {
+    } else if (cmd.bitwidth >= 0 || cmd.maxseq >= 0 || cmd.scope.size() > 0 || hasTraceScope) {
       sb.append(" for");
     }
     if (cmd.bitwidth >= 0) {
@@ -55,6 +64,16 @@ public abstract class Cmd extends Node {
     for (CommandScope e : cmd.scope) {
       sb.append(first ? " " : ", ").append(e);
       first = false;
+    }
+    if (hasTraceScope) {
+      sb.append(first ? " " : ", ");
+      if (cmd.minprefix >= 0) {
+        sb.append(cmd.minprefix).append("..");
+      }
+      if (cmd.maxprefix >= 0 && cmd.maxprefix != Integer.MAX_VALUE) {
+        sb.append(cmd.maxprefix);
+      }
+      sb.append(" steps");
     }
     if (cmd.expects >= 0) {
       sb.append(" expect ").append(cmd.expects);

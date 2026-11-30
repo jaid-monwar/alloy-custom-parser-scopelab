@@ -23,7 +23,7 @@ function aparser.prepare_mutant_faults() {
         rm_and_mkdir "${result_dir}"
         rm_and_mkdir "${meta_dir}"
         echo "Running Base Mutant Generator for ${obj[model_name]}."
-        { time java -Djava.library.path="${_APARSER_DIR}/sat-solvers" -cp "${JAR_PATHS}" mualloy.MutantGenerator "${obj[model_path]}" "${obj[correct_model_path]}" "${gen_dir}" "${result_dir}" "${meta_dir}" "${obj[scope]}" ; } &> "${meta_dir}/mutant_gen.time"
+        { time java -cp "${JAR_PATHS}" mualloy.MutantGenerator "${obj[model_path]}" "${obj[correct_model_path]}" "${gen_dir}" "${result_dir}" "${meta_dir}" "${obj[scope]}" ; } &> "${meta_dir}/mutant_gen.time"
 }
 
 # Generate higher order (default to 2) mutants from correct models.
@@ -38,7 +38,7 @@ function aparser.prepare_higher_order_mutant_faults() {
         rm_and_mkdir "${result_dir}"
         rm_and_mkdir "${meta_dir}"
         echo "Running ${order} order Mutant Generator for ${obj[model_name]}."
-        { time java -Djava.library.path="${_APARSER_DIR}/sat-solvers" -cp "${JAR_PATHS}" alloyfl.himualloy.HigherOrderMutantGenerator "${obj[correct_model_path]}" "${gen_dir}" "${result_dir}" "${order_num}" "${TEST_DIR}/mutation-based/100/${obj[test_name]}.als" ; } &> "${meta_dir}/mutant_gen.time"
+        { time java -cp "${JAR_PATHS}" alloyfl.himualloy.HigherOrderMutantGenerator "${obj[correct_model_path]}" "${gen_dir}" "${result_dir}" "${order_num}" "${TEST_DIR}/mutation-based/100/${obj[test_name]}.als" ; } &> "${meta_dir}/mutant_gen.time"
 }
 
 # Copy real faulty models.
@@ -86,7 +86,7 @@ function aparser.run_mutation_testing.all() {
 
 ### Coverage FL.
 function aparser.run_coveragefl.single() {
-        java -Djava.library.path="${_APARSER_DIR}/sat-solvers" -cp "${JAR_PATHS}" alloyfl.coverage.CoverageBasedFaultLocator "$@"
+        java -cp "${JAR_PATHS}" alloyfl.coverage.CoverageBasedFaultLocator "$@"
 }
 
 function aparser.run_coveragefl.multiple() {
@@ -131,7 +131,7 @@ function aparser.run_coveragefl.all() {
 
 ### Unsatbased FL.
 function aparser.run_unsatfl.single() {
-        java -Djava.library.path="${_APARSER_DIR}/sat-solvers" -cp "${JAR_PATHS}" alloyfl.coverage.UnsatBasedFaultLocator "$@"
+        java -cp "${JAR_PATHS}" alloyfl.coverage.UnsatBasedFaultLocator "$@"
 }
 
 function aparser.run_unsatfl.multiple() {
@@ -175,7 +175,7 @@ function aparser.run_unsatfl.all() {
 
 ### SatUnsat FL.
 function aparser.run_satunsatfl.single() {
-        java -Djava.library.path="${_APARSER_DIR}/sat-solvers" -cp "${JAR_PATHS}" alloyfl.coverage.SatUnsatBasedFaultLocator "$@"
+        java -cp "${JAR_PATHS}" alloyfl.coverage.SatUnsatBasedFaultLocator "$@"
 }
 
 function aparser.run_satunsatfl.multiple() {
@@ -219,7 +219,7 @@ function aparser.run_satunsatfl.all() {
 
 ### Mutation FL.
 function aparser.run_mutationfl.single() {
-        java -Djava.library.path="${_APARSER_DIR}/sat-solvers" -cp "${JAR_PATHS}" alloyfl.mutation.MutationFaultLocator "$@"
+        java -cp "${JAR_PATHS}" alloyfl.mutation.MutationFaultLocator "$@"
 }
 
 function aparser.run_mutationfl.multiple() {
@@ -264,7 +264,7 @@ function aparser.run_mutationfl.all() {
 
 ### Hybrid FL using threshold.
 function aparser.run_hybridfl_threshold.single() {
-        java -Djava.library.path="${_APARSER_DIR}/sat-solvers" -cp "${JAR_PATHS}" alloyfl.hybrid.HybridThresholdFaultLocator "$@"
+        java -cp "${JAR_PATHS}" alloyfl.hybrid.HybridThresholdFaultLocator "$@"
 }
 
 function aparser.run_hybridfl_threshold.multiple() {
@@ -310,7 +310,7 @@ function aparser.run_hybridfl_threshold.all() {
 
 ### Hybrid FL using average score of SBFL and MBFL.
 function aparser.run_hybridfl_average.single() {
-        java -Djava.library.path="${_APARSER_DIR}/sat-solvers" -cp "${JAR_PATHS}" alloyfl.hybrid.HybridAverageFaultLocator "$@"
+        java -cp "${JAR_PATHS}" alloyfl.hybrid.HybridAverageFaultLocator "$@"
 }
 
 function aparser.run_hybridfl_average.multiple() {
@@ -358,7 +358,7 @@ function aparser.run_hybridfl_average.all() {
 
 ### Advanced Hybrid FL using average score of CoverageFL, SatUnsatFL and MutationFL.
 function aparser.run_advanced_hybridfl_average.single() {
-        java -Djava.library.path="${_APARSER_DIR}/sat-solvers" -cp "${JAR_PATHS}" alloyfl.hybrid.AdvancedHybridAverageFaultLocator "$@"
+        java -cp "${JAR_PATHS}" alloyfl.hybrid.AdvancedHybridAverageFaultLocator "$@"
 }
 
 function aparser.run_advanced_hybridfl_average.multiple() {

@@ -1,7 +1,5 @@
 package parser.util;
 
-import static edu.mit.csail.sdg.alloy4.Util.onMac;
-import static edu.mit.csail.sdg.alloy4.Util.onWindows;
 import static parser.etc.Context.logger;
 
 import alloyfl.coverage.visitor.CollectNodeOfSameTypeVisitor;
@@ -12,9 +10,7 @@ import edu.mit.csail.sdg.ast.Sig;
 import edu.mit.csail.sdg.ast.Type;
 import edu.mit.csail.sdg.parser.CompModule;
 import edu.mit.csail.sdg.parser.CompUtil;
-import edu.mit.csail.sdg.translator.A4Options.SatSolver;
-import java.nio.file.Path;
-import java.nio.file.Paths;
+import kodkod.engine.satlab.SATFactory;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -56,29 +52,11 @@ public class AlloyUtil {
     return true;
   }
 
-  public static void loadMiniSatSolver(SatSolver satSolver) {
-    String solverDirPath = System.getProperty("java.library.path");
-    Path solverPath;
-    if (onWindows()) { // On Windows.
-      if (satSolver == SatSolver.MiniSatProverJNI) {
-        solverPath = Paths.get(solverDirPath, "libminisatprover.dll.a");
-      } else {
-        solverPath = Paths.get(solverDirPath, "libminisat.dll.a");
-      }
-    } else if (onMac()) { // On Mac OS.
-      if (satSolver == SatSolver.MiniSatProverJNI) {
-        solverPath = Paths.get(solverDirPath, "libminisatprover.dylib");
-      } else {
-        solverPath = Paths.get(solverDirPath, "libminisat.dylib");
-      }
-    } else { // On Linux.
-      if (satSolver == SatSolver.MiniSatProverJNI) {
-        solverPath = Paths.get(solverDirPath, "libminisatprover.so");
-      } else {
-        solverPath = Paths.get(solverDirPath, "libminisat.so");
-      }
+  public static void loadMiniSatSolver(SATFactory satSolver) {
+    // Alloy 6 manages the correct sat solver.
+    if (!satSolver.isPresent()) {
+      throw new IllegalStateException("SAT solver is unavailable: " + satSolver.id());
     }
-    System.load(solverPath.toAbsolutePath().toString());
   }
 
   public static boolean isHomogeneous(Type type) {

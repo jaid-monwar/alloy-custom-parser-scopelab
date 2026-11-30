@@ -53,6 +53,14 @@ public class BinaryFormula extends BinaryExprOrFormula {
         return BinaryOp.OR;
       case IFF:
         return BinaryOp.IFF;
+      case UNTIL:
+        return BinaryOp.UNTIL;
+      case RELEASES:
+        return BinaryOp.RELEASES;
+      case SINCE:
+        return BinaryOp.SINCE;
+      case TRIGGERED:
+        return BinaryOp.TRIGGERED;
       default:
         throw new UnsupportedOptionException("Unsupported binary operator " + expr.op.toString());
     }
@@ -92,7 +100,11 @@ public class BinaryFormula extends BinaryExprOrFormula {
     NOT_IN("!in", Group.SET_OPERATION),
     AND("&&", Group.IGNORED),
     OR("||", Group.IGNORED),
-    IFF("<=>", Group.IMPLICATION);
+    IFF("<=>", Group.IMPLICATION),
+    UNTIL("until", Group.TEMPORAL),
+    RELEASES("releases", Group.TEMPORAL),
+    SINCE("since", Group.TEMPORAL),
+    TRIGGERED("triggered", Group.TEMPORAL);
 
     private String label;
     private Group group;
@@ -128,6 +140,7 @@ public class BinaryFormula extends BinaryExprOrFormula {
       IMPLICATION,
       SET_OPERATION,
       ARITHMETIC,
+      TEMPORAL,
       IGNORED
     }
   }

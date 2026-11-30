@@ -6,6 +6,7 @@ import java.util.stream.Collectors;
 import parser.ast.visitor.GenericVisitor;
 import parser.ast.visitor.VoidVisitor;
 import parser.etc.Names;
+import parser.exception.UnsupportedOptionException;
 import parser.util.StringUtil;
 
 public class SigDecl extends Node {
@@ -23,6 +24,10 @@ public class SigDecl extends Node {
 
   public SigDecl(Node parent, Sig sig) {
     super(parent);
+    if (sig.isVariable != null) {
+      throw new UnsupportedOptionException("Mutable signatures (var) are not yet supported: "
+          + sig.label);
+    }
     addToNodeMap(sig, this);
     this.name = StringUtil.afterSubstring(sig.label, Names.SLASH, true);
     this.isAbstract = sig.isAbstract != null;

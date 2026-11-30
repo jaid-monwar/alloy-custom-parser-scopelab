@@ -1,7 +1,7 @@
 package parser.opt;
 
 import edu.mit.csail.sdg.translator.A4Options;
-import edu.mit.csail.sdg.translator.A4Options.SatSolver;
+import kodkod.engine.satlab.SATFactory;
 import parser.ast.visitor.CloneVisitor;
 import parser.ast.visitor.PrettyStringVisitor;
 import parser.util.AlloyUtil;
@@ -52,13 +52,13 @@ public class Opt {
     this(modelPath, correctModelPath, scope, null);
   }
 
-  public SatSolver getSatSolver(String solverName) {
+  public SATFactory getSatSolver(String solverName) {
     if (solverName == null) {
-      return SatSolver.MiniSatJNI;
+      return SATFactory.get("minisat");
     }
     switch (solverName) {
-      case "mini-sat-unsat-core": return SatSolver.MiniSatProverJNI;
-      default: return SatSolver.MiniSatJNI;
+      case "mini-sat-unsat-core": return SATFactory.get("minisat.prover");
+      default: return SATFactory.get("minisat");
     }
   }
 
