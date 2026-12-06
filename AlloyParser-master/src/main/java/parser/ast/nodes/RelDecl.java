@@ -5,23 +5,22 @@ import static parser.util.AlloyUtil.getFirstNonNOOPChild;
 import edu.mit.csail.sdg.ast.Decl;
 import java.util.List;
 import java.util.stream.Collectors;
-import parser.exception.UnsupportedOptionException;
 
 public abstract class RelDecl extends Node {
 
   private static final long serialVersionUID = 3846064243502566404L;
   protected boolean disjoint;
+  protected boolean disjointExpr;
+  protected boolean mutable;
   protected List<ExprOrFormula> variables;
   protected ExprOrFormula expr;
 
   public RelDecl(Node parent, Decl decl) {
     super(parent);
-    if (decl.isVar != null) {
-      throw new UnsupportedOptionException("Mutable fields (var) are not yet supported: "
-          + decl.names);
-    }
     addToNodeMap(decl, this);
     this.disjoint = decl.disjoint != null;
+    this.disjointExpr = decl.disjoint2 != null;
+    this.mutable = decl.isVar != null;
     this.variables = findVariables(decl);
     this.expr = ExprOrFormula.buildExpression(this, decl.expr);
     // Add children.
@@ -72,5 +71,21 @@ public abstract class RelDecl extends Node {
 
   public void setDisjoint(boolean disjoint) {
     this.disjoint = disjoint;
+  }
+
+  public boolean isDisjointExpr() {
+    return disjointExpr;
+  }
+
+  public void setDisjointExpr(boolean disjointExpr) {
+    this.disjointExpr = disjointExpr;
+  }
+
+  public boolean isMutable() {
+    return mutable;
+  }
+
+  public void setMutable(boolean mutable) {
+    this.mutable = mutable;
   }
 }

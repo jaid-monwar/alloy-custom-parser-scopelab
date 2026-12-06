@@ -49,6 +49,8 @@ public class UnaryExpr extends UnaryExprOrFormula {
         return UnaryOp.CLOSURE;
       case CARDINALITY:
         return UnaryOp.CARDINALITY;
+      case PRIME:
+        return UnaryOp.PRIME;
       case CAST2INT:
         return UnaryOp.CAST2INT;
       case CAST2SIGINT:
@@ -90,7 +92,8 @@ public class UnaryExpr extends UnaryExprOrFormula {
     CARDINALITY("#", Group.CARD),
     CAST2INT("Int->int", Group.IGNORE),
     CAST2SIGINT("int->Int", Group.IGNORE),
-    NOOP("", Group.NOOP);
+    NOOP("", Group.NOOP),
+    PRIME("'", Group.PRIME);
 
     private String label;
     private Group group;
@@ -107,6 +110,7 @@ public class UnaryExpr extends UnaryExprOrFormula {
         case RCLOSURE:
         case CLOSURE:
         case CARDINALITY:
+        case PRIME:
           return label;
         case CAST2INT:
         case CAST2SIGINT:
@@ -131,6 +135,7 @@ public class UnaryExpr extends UnaryExprOrFormula {
       CARD,
       TRANSPOSE,
       NOOP,
+      PRIME,
       IGNORE
     }
   }

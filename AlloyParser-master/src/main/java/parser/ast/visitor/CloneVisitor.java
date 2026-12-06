@@ -85,6 +85,7 @@ public class CloneVisitor implements GenericVisitor<Visitable, Node> {
     copyNodeMap(n, res);
     res.setName(n.getName());
     res.setIsAbstract(n.isAbstract());
+    res.setMutable(n.isMutable());
     res.setMult(n.getMult());
     res.setIsTopLevel(n.isTopLevel());
     res.setIsSubsig(n.isSubsig());
@@ -100,6 +101,8 @@ public class CloneVisitor implements GenericVisitor<Visitable, Node> {
     FieldDecl res = new FieldDecl(parent);
     copyNodeMap(n, res);
     res.setDisjoint(n.isDisjoint());
+    res.setDisjointExpr(n.isDisjointExpr());
+    res.setMutable(n.isMutable());
     res.setVariables(cloneList(n.getVariables(), res));
     res.setExpr(cloneNode(n.getExpr(), res));
     return res;
@@ -110,6 +113,8 @@ public class CloneVisitor implements GenericVisitor<Visitable, Node> {
     ParamDecl res = new ParamDecl(parent);
     copyNodeMap(n, res);
     res.setDisjoint(n.isDisjoint());
+    res.setDisjointExpr(n.isDisjointExpr());
+    res.setMutable(n.isMutable());
     res.setVariables(cloneList(n.getVariables(), res));
     res.setExpr(cloneNode(n.getExpr(), res));
     return res;
@@ -120,6 +125,8 @@ public class CloneVisitor implements GenericVisitor<Visitable, Node> {
     VarDecl res = new VarDecl(parent);
     copyNodeMap(n, res);
     res.setDisjoint(n.isDisjoint());
+    res.setDisjointExpr(n.isDisjointExpr());
+    res.setMutable(n.isMutable());
     res.setVariables(cloneList(n.getVariables(), res));
     res.setExpr(cloneNode(n.getExpr(), res));
     return res;

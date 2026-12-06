@@ -115,7 +115,8 @@ public class PrettyStringVisitor implements GenericVisitor<String, Object> {
   public String visit(SigDecl n, Object arg) {
     inSigDecl = true;
     String sigDeclAsString =
-        (n.isAbstract() ? "abstract " : "") + n.getMult() + "sig " + n.getName() + " " + (
+        (n.isMutable() ? "var " : "") + (n.isAbstract() ? "abstract " : "")
+            + n.getMult() + "sig " + n.getName() + " " + (
             n.isTopLevel() ? "" : (n.isSubsig() ? "extends" : "in") + " " + n.getParentName() + " ")
             + "{" +
             (n.getFieldList().size() > 0 ? NEW_LINE + String.join(COMMA + NEW_LINE,
@@ -147,9 +148,10 @@ public class PrettyStringVisitor implements GenericVisitor<String, Object> {
 
   private String visitRelDecl(RelDecl n, Object arg) {
     return putInMap(n,
-        (n.isDisjoint() ? "disj " : "") + String.join(COMMA,
+        (n.isMutable() ? "var " : "") + (n.isDisjoint() ? "disj " : "") + String.join(COMMA,
             n.getVariables().stream().map(variable -> variable.accept(this, arg)).collect(
-                Collectors.toList())) + ": " + n.getExpr().accept(this, arg));
+                Collectors.toList())) + ": " + (n.isDisjointExpr() ? "disj " : "")
+            + n.getExpr().accept(this, arg));
   }
 
   @Override
@@ -181,6 +183,9 @@ public class PrettyStringVisitor implements GenericVisitor<String, Object> {
     String subAsString = n.getSub().accept(this, arg);
     if (n.getOp() == UnaryExpr.UnaryOp.NOOP) {
       return putInMap(n, subAsString);
+    }
+    if (n.getOp() == UnaryExpr.UnaryOp.PRIME) {
+      return putInMap(n, "(" + subAsString + "')");
     }
     return putInMap(n, "(" + n.getOp() + subAsString + ")");
   }

@@ -6,7 +6,6 @@ import java.util.stream.Collectors;
 import parser.ast.visitor.GenericVisitor;
 import parser.ast.visitor.VoidVisitor;
 import parser.etc.Names;
-import parser.exception.UnsupportedOptionException;
 import parser.util.StringUtil;
 
 public class SigDecl extends Node {
@@ -14,6 +13,7 @@ public class SigDecl extends Node {
   private static final long serialVersionUID = 7340629077433317820L;
   private String name;
   private boolean isAbstract;
+  private boolean mutable;
   private MULT mult;
   private boolean isTopLevel;
   private boolean isSubsig;
@@ -24,13 +24,10 @@ public class SigDecl extends Node {
 
   public SigDecl(Node parent, Sig sig) {
     super(parent);
-    if (sig.isVariable != null) {
-      throw new UnsupportedOptionException("Mutable signatures (var) are not yet supported: "
-          + sig.label);
-    }
     addToNodeMap(sig, this);
     this.name = StringUtil.afterSubstring(sig.label, Names.SLASH, true);
     this.isAbstract = sig.isAbstract != null;
+    this.mutable = sig.isVariable != null;
     this.mult = findMult(sig);
     this.parentName = null;
     this.isTopLevel = sig.isTopLevel();
@@ -40,8 +37,9 @@ public class SigDecl extends Node {
         this.parentName = StringUtil
             .afterSubstring(((Sig.PrimSig) sig).parent.label, Names.SLASH, true);
       } else { // S in P
-        this.parentName = StringUtil
-            .afterSubstring(((Sig.SubsetSig) sig).parents.get(0).label, Names.SLASH, true);
+        this.parentName = ((Sig.SubsetSig) sig).parents.stream()
+            .map(parentSig -> StringUtil.afterSubstring(parentSig.label, Names.SLASH, true))
+            .collect(Collectors.joining(" + "));
       }
     }
     this.fieldList = sig.getFieldDecls().makeConstList().stream()
@@ -84,6 +82,14 @@ public class SigDecl extends Node {
 
   public boolean isAbstract() {
     return isAbstract;
+  }
+
+  public boolean isMutable() {
+    return mutable;
+  }
+
+  public void setMutable(boolean mutable) {
+    this.mutable = mutable;
   }
 
   public MULT getMult() {

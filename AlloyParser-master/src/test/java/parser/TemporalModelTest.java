@@ -26,7 +26,6 @@ import parser.ast.visitor.PrettyStringVisitor;
 import parser.ast.visitor.VoidVisitor;
 import parser.ast.visitor.VoidVisitorAdapter;
 import parser.etc.NodeMap;
-import parser.exception.UnsupportedOptionException;
 import parser.opt.Opt;
 
 public class TemporalModelTest {
@@ -169,18 +168,19 @@ public class TemporalModelTest {
   }
 
   @Test
-  public void mutableDeclarationsAreRejectedInsteadOfSilentlyLosingVar() throws Err {
+  public void mutableDeclarationsRetainVarWhenPrinted() throws Err {
     String[] sources = {
         "var sig A {} pred sample { always some A } run sample",
         "sig A { var link : set A } pred sample { always some link } run sample"
     };
     for (String source : sources) {
-      try {
-        print(parse(source));
-        fail("Mutable declarations need their own AST and printing support");
-      } catch (UnsupportedOptionException expected) {
-        assertTrue(expected.getMessage().contains("var"));
-      }
+      CompModule before = parse(source);
+      String printed = print(before);
+      assertTrue(printed.contains("var "));
+      CompModule after = parse(printed);
+      assertEquals(before.getAllSigs().get(0).isVariable != null,
+          after.getAllSigs().get(0).isVariable != null);
+      assertEquals(printed, print(after));
     }
   }
 

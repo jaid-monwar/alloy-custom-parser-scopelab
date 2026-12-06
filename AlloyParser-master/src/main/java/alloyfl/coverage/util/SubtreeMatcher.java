@@ -214,6 +214,7 @@ public class SubtreeMatcher {
   public boolean matches(SigDecl src, SigDecl dst) {
     if (!src.getName().equals(dst.getName())
         || src.isAbstract() != dst.isAbstract()
+        || src.isMutable() != dst.isMutable()
         || src.getMult() != dst.getMult()
         || src.isTopLevel() != dst.isTopLevel()
         || src.isSubsig() != dst.isSubsig()
@@ -291,7 +292,10 @@ public class SubtreeMatcher {
   }
 
   public boolean matches(RelDecl src, RelDecl dst) {
-    if (src.isDisjoint() == dst.isDisjoint() && src.getNames().equals(dst.getNames())
+    if (src.isMutable() == dst.isMutable()
+        && src.isDisjoint() == dst.isDisjoint()
+        && src.isDisjointExpr() == dst.isDisjointExpr()
+        && src.getNames().equals(dst.getNames())
         && matches(src.getExpr(), dst.getExpr())) {
       addToMap(src, dst);
       return true;
