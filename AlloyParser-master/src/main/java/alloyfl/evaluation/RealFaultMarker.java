@@ -128,10 +128,7 @@ public class RealFaultMarker extends VoidVisitorAdapter<Object> {
   }
 
   public void visit(UnaryExpr n, Object arg) {
-    // Only check meaningful AST Node
-    if (n.getOp() != UnaryExpr.UnaryOp.NOOP) {
-      checkNode(n);
-    }
+    checkNode(n);
     super.visit(n, arg);
   }
 

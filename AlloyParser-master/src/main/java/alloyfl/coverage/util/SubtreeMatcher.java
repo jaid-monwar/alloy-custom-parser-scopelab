@@ -2,7 +2,6 @@ package alloyfl.coverage.util;
 
 import static parser.etc.Names.DOLLAR;
 import static parser.etc.Names.UNDERSCORE;
-import static parser.util.AlloyUtil.getFirstNonNOOPChild;
 import static parser.util.NodeUtil.isBinaryExpr;
 import static parser.util.NodeUtil.isBinaryExprOrFormula;
 import static parser.util.NodeUtil.isBinaryFormula;
@@ -312,13 +311,6 @@ public class SubtreeMatcher {
   }
 
   public boolean matches(ExprOrFormula src, ExprOrFormula dst) {
-    // We do not match NOOP unary expressions.  Because some alloyfl.mutation operators may add or delete
-    // NOOP unary expressions and make the new AST not exactly same as one would parse from plain
-    // text.  For example, (., n, (NOOP, link)) may be mutated to (., n, (NOOP, (~, link))) but it
-    // would be (., n, (NOOP, (~, (NOOP, link)))) if it is parsed from plain text.  We do not want
-    // to change the alloyfl.mutation operator implementation so here we do not match NOOP.
-    src = (ExprOrFormula) getFirstNonNOOPChild(src);
-    dst = (ExprOrFormula) getFirstNonNOOPChild(dst);
     if (src.getClass() != dst.getClass()) {
       return false;
     }

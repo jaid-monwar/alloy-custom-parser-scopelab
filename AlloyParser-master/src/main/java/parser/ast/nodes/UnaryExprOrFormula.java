@@ -21,7 +21,7 @@ public abstract class UnaryExprOrFormula extends ExprOrFormula {
     super(parent, type);
     this.sub = sub;
     // Add children.
-    children.add(sub);
+    if (sub != null) children.add(sub);
   }
 
   public UnaryExprOrFormula(Node parent) {
@@ -32,17 +32,13 @@ public abstract class UnaryExprOrFormula extends ExprOrFormula {
     return sub;
   }
 
-  /**
-   * This setter is used quite often to create a NOOP unary expression, which serves as the wrapper
-   * of another node.  So we update the children field here to avoid changing too many other
-   * places.
-   */
+  /** Update the operand and the direct-child list. */
   public void setSub(ExprOrFormula sub) {
     if (children != null) {
       children.remove(this.sub);
     }
     this.sub = sub;
-    if (children != null) {
+    if (children != null && sub != null) {
       children.add(sub);
     }
   }

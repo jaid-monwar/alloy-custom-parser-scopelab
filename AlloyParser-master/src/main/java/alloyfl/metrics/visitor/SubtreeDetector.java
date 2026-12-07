@@ -149,11 +149,8 @@ public class SubtreeDetector extends VoidVisitorAdapter<Object> {
   }
 
   public void visit(UnaryExpr n, Object arg) {
-    // Only count meaningful AST Node
-    if (n.getOp() != UnaryExpr.UnaryOp.NOOP) {
-      if (n == target) {
-        isSubtree = true;
-      }
+    if (n == target) {
+      isSubtree = true;
     }
     if (!isSubtree) {
       super.visit(n, arg);

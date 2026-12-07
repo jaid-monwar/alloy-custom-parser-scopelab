@@ -15,7 +15,6 @@ import edu.mit.csail.sdg.ast.Type;
 import parser.ast.visitor.GenericVisitor;
 import parser.ast.visitor.VoidVisitor;
 import parser.exception.UnsupportedOptionException;
-import parser.util.AlloyUtil;
 
 public abstract class ExprOrFormula extends Node {
 
@@ -36,10 +35,6 @@ public abstract class ExprOrFormula extends Node {
       ExprUnary unaryExpr = (ExprUnary) expr;
       switch (unaryExpr.op) {
         case NOT:
-          // Wrap ! with NOOP for UOD.
-          UnaryExpr wrapper = new UnaryExpr(parent, unaryExpr.type(), null, UnaryExpr.UnaryOp.NOOP);
-          wrapper.setSub(new UnaryFormula(wrapper, unaryExpr));
-          return wrapper;
         case LONE:
         case ONE:
         case SOME:
@@ -55,20 +50,7 @@ public abstract class ExprOrFormula extends Node {
         case CAST2SIGINT:
         case NOOP:
           return buildExpression(parent, unaryExpr.sub);
-        case RCLOSURE:
-        case CLOSURE:
-        case TRANSPOSE:
-          // Wrap [*,^,~] with NOOP for UOD.
-          wrapper = new UnaryExpr(parent, unaryExpr.type(), null, UnaryExpr.UnaryOp.NOOP);
-          wrapper.setSub(new UnaryExpr(wrapper, unaryExpr));
-          return wrapper;
         default:
-          // Wrap homogeneous binary relation with NOOP for UOI.
-          if (AlloyUtil.isHomogeneous(unaryExpr.type())) {
-            wrapper = new UnaryExpr(parent, unaryExpr.type(), null, UnaryExpr.UnaryOp.NOOP);
-            wrapper.setSub(new UnaryExpr(wrapper, unaryExpr));
-            return wrapper;
-          }
           return new UnaryExpr(parent, unaryExpr);
       }
     } else if (expr instanceof ExprBinary) {
@@ -96,26 +78,12 @@ public abstract class ExprOrFormula extends Node {
         case TRIGGERED:
           return new BinaryFormula(parent, binaryExpr);
         default:
-          // Wrap homogeneous binary relation with NOOP for UOI.
-          if (AlloyUtil.isHomogeneous(binaryExpr.type())) {
-            UnaryExpr wrapper = new UnaryExpr(parent, binaryExpr.type(), null,
-                UnaryExpr.UnaryOp.NOOP);
-            wrapper.setSub(new BinaryExpr(wrapper, binaryExpr));
-            return wrapper;
-          }
           return new BinaryExpr(parent, binaryExpr);
       }
     } else if (expr instanceof Sig) {
       return new SigExpr(parent, (Sig) expr);
     } else if (expr instanceof Sig.Field) {
-      Sig.Field fieldExpr = (Sig.Field) expr;
-      // Wrap homogeneous binary relation with NOOP for UOI.
-      if (AlloyUtil.isHomogeneous(fieldExpr.type())) {
-        UnaryExpr wrapper = new UnaryExpr(parent, fieldExpr.type(), null, UnaryExpr.UnaryOp.NOOP);
-        wrapper.setSub(new FieldExpr(wrapper, fieldExpr));
-        return wrapper;
-      }
-      return new FieldExpr(parent, fieldExpr);
+      return new FieldExpr(parent, (Sig.Field) expr);
     } else if (expr instanceof ExprList) {
       ExprList listExpr = (ExprList) expr;
       switch (listExpr.op) {
@@ -132,14 +100,7 @@ public abstract class ExprOrFormula extends Node {
       }
       return new CallExpr(parent, exprCall);
     } else if (expr instanceof ExprVar) {
-      ExprVar exprVar = (ExprVar) expr;
-      // Wrap homogeneous binary relation with NOOP for UOI.
-      if (AlloyUtil.isHomogeneous(exprVar.type())) {
-        UnaryExpr wrapper = new UnaryExpr(parent, exprVar.type(), null, UnaryExpr.UnaryOp.NOOP);
-        wrapper.setSub(new VarExpr(wrapper, exprVar));
-        return wrapper;
-      }
-      return new VarExpr(parent, exprVar);
+      return new VarExpr(parent, (ExprVar) expr);
     } else if (expr instanceof ExprQt) {
       ExprQt qtExpr = (ExprQt) expr;
       switch (qtExpr.op) {

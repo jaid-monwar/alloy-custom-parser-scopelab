@@ -3,7 +3,6 @@ package alloyfl.himualloy.util;
 import static mualloy.rule.LOR.canFlatten;
 import static mualloy.rule.LOR.flattenListFormula;
 import static mualloy.rule.LOR.revertListFormula;
-import static parser.util.AlloyUtil.getFirstNonNOOPChild;
 
 import alloyfl.himualloy.exception.InvalidNodeTypeException;
 import alloyfl.himualloy.opt.HigherOrderMutantGeneratorOpt;
@@ -36,6 +35,7 @@ import parser.etc.Pair;
 import parser.util.AlloyUtil;
 import parser.util.Codec;
 import parser.util.FileUtil;
+import parser.util.ExpressionReplacer;
 
 public class HigherOrderBacktracker {
 
@@ -134,12 +134,7 @@ public class HigherOrderBacktracker {
 
   private static void uoi(ExprOrFormula exprOrFormula, ModelUnit mu, List<Node> mutationPoints,
       int i, List<Node> selectedPoints, List<String> names, HigherOrderMutantGeneratorOpt opt) {
-    if (exprOrFormula instanceof UnaryExpr
-        && ((UnaryExpr) exprOrFormula).getOp() == UnaryExpr.UnaryOp.NOOP) {
-      return;
-    }
     if (AlloyUtil.isHomogeneous(exprOrFormula.getType())) {
-      UnaryExpr parent = (UnaryExpr) exprOrFormula.getParent();
       for (UnaryExpr.UnaryOp unaryOp : UnaryExpr.UnaryOp.values()) {
         if (unaryOp.getGroup() != UnaryExpr.UnaryOp.Group.CLOSURE
             && unaryOp.getGroup() != UnaryExpr.UnaryOp.Group.TRANSPOSE) {
@@ -152,18 +147,18 @@ public class HigherOrderBacktracker {
         if (unaryOp == UnaryExpr.UnaryOp.TRANSPOSE) {
           type = type.transpose();
         }
-        UnaryExpr wrapper = new UnaryExpr(parent, type, exprOrFormula, unaryOp);
-        parent.setSub(wrapper);
-//        String mutant = mu.accept(opt.getPSV(), null);
-//        if (AlloyUtil.isValidModel(mutant)) {
-        selectedPoints.add(wrapper);
-        names.add("UOI");
-        backtrack(mu, mutationPoints, i + 1, selectedPoints, names, opt);
-        names.remove(names.size() - 1);
-        selectedPoints.remove(selectedPoints.size() - 1);
-//        }
+        UnaryExpr inserted = new UnaryExpr(exprOrFormula.getParent(), type, exprOrFormula, unaryOp);
+        try (ExpressionReplacer change = ExpressionReplacer.replace(exprOrFormula, inserted)) {
+          selectedPoints.add(inserted);
+          names.add("UOI");
+          try {
+            backtrack(mu, mutationPoints, i + 1, selectedPoints, names, opt);
+          } finally {
+            names.remove(names.size() - 1);
+            selectedPoints.remove(selectedPoints.size() - 1);
+          }
+        }
       }
-      parent.setSub(exprOrFormula);
     }
   }
 
@@ -217,46 +212,29 @@ public class HigherOrderBacktracker {
     if (original.getGroup() == UnaryExpr.UnaryOp.Group.CLOSURE || (
         original.getGroup() == UnaryExpr.UnaryOp.Group.TRANSPOSE && AlloyUtil
             .isHomogeneous(unaryExpr.getType()))) {
-      // Parent will be UnaryExpr whose op is NOOP。
-      // We never use type so we don't need to set it.
-      UnaryExpr parent = (UnaryExpr) unaryExpr.getParent();
-      ExprOrFormula sub = unaryExpr.getSub();
-      parent.setSub(sub);
-      sub.setParent(parent);
-//      String mutant = mu.accept(opt.getPSV(), null);
-//      if (AlloyUtil.isValidModel(mutant)) {
-      // sub could be NOOP UnaryExpr, which should not be the real fault.
-      selectedPoints.add(getFirstNonNOOPChild(sub));
-      names.add("UOD");
-      backtrack(mu, mutationPoints, i + 1, selectedPoints, names, opt);
-      names.remove(names.size() - 1);
-      selectedPoints.remove(selectedPoints.size() - 1);
-//      }
-      parent.setSub(unaryExpr);
-      sub.setParent(unaryExpr);
+      deleteUnary(unaryExpr, unaryExpr.getSub(), mu, mutationPoints, i, selectedPoints, names, opt);
     }
   }
 
   private static void uod(UnaryFormula unaryFormula, ModelUnit mu, List<Node> mutationPoints, int i,
       List<Node> selectedPoints, List<String> names, HigherOrderMutantGeneratorOpt opt) {
-    UnaryFormula.UnaryOp original = unaryFormula.getOp();
-    if (original == UnaryFormula.UnaryOp.NOT) {
-      // Parent will be UnaryExpr whose op is NOOP
-      UnaryExpr parent = (UnaryExpr) unaryFormula.getParent();
-      ExprOrFormula sub = unaryFormula.getSub();
-      parent.setSub(sub);
-      sub.setParent(parent);
-//      String mutant = mu.accept(opt.getPSV(), null);
-//      if (AlloyUtil.isValidModel(mutant)) {
-      // sub could be NOOP UnaryExpr, which should not be the real fault.
-      selectedPoints.add(getFirstNonNOOPChild(sub));
+    if (unaryFormula.getOp() == UnaryFormula.UnaryOp.NOT) {
+      deleteUnary(unaryFormula, unaryFormula.getSub(), mu, mutationPoints, i, selectedPoints, names, opt);
+    }
+  }
+
+  private static void deleteUnary(ExprOrFormula expression, ExprOrFormula sub, ModelUnit mu,
+      List<Node> mutationPoints, int i, List<Node> selectedPoints, List<String> names,
+      HigherOrderMutantGeneratorOpt opt) {
+    try (ExpressionReplacer change = ExpressionReplacer.replace(expression, sub)) {
+      selectedPoints.add(sub);
       names.add("UOD");
-      backtrack(mu, mutationPoints, i + 1, selectedPoints, names, opt);
-      names.remove(names.size() - 1);
-      selectedPoints.remove(selectedPoints.size() - 1);
-//      }
-      parent.setSub(unaryFormula);
-      sub.setParent(unaryFormula);
+      try {
+        backtrack(mu, mutationPoints, i + 1, selectedPoints, names, opt);
+      } finally {
+        names.remove(names.size() - 1);
+        selectedPoints.remove(selectedPoints.size() - 1);
+      }
     }
   }
 

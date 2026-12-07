@@ -247,10 +247,7 @@ public class DescendantCollector extends VoidVisitorAdapter<Object> {
       collect = true;
     }
     if (collect) {
-      // Only count meaningful AST Node
-      if (n.getOp() != UnaryExpr.UnaryOp.NOOP) {
-        descendants.add(n);
-      }
+      descendants.add(n);
     }
     super.visit(n, arg);
     if (n == target) {

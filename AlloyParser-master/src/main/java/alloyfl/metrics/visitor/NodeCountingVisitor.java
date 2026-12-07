@@ -151,10 +151,7 @@ public class NodeCountingVisitor extends VoidVisitorAdapter<Object> {
     if (visited.contains(n)) {
       return;
     }
-    // Only count meaningful AST Node
-    if (n.getOp() != UnaryExpr.UnaryOp.NOOP) {
-      cnt++;
-    }
+    cnt++;
     super.visit(n, arg);
   }
 

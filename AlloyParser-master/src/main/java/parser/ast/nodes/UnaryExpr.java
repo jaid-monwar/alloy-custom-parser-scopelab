@@ -55,8 +55,6 @@ public class UnaryExpr extends UnaryExprOrFormula {
         return UnaryOp.CAST2INT;
       case CAST2SIGINT:
         return UnaryOp.CAST2SIGINT;
-      case NOOP:
-        return UnaryOp.NOOP;
       default:
         throw new UnsupportedOptionException("Unsupported unary operator " + expr.op.toString());
     }
@@ -92,7 +90,6 @@ public class UnaryExpr extends UnaryExprOrFormula {
     CARDINALITY("#", Group.CARD),
     CAST2INT("Int->int", Group.IGNORE),
     CAST2SIGINT("int->Int", Group.IGNORE),
-    NOOP("", Group.NOOP),
     PRIME("'", Group.PRIME);
 
     private String label;
@@ -114,7 +111,6 @@ public class UnaryExpr extends UnaryExprOrFormula {
           return label;
         case CAST2INT:
         case CAST2SIGINT:
-        case NOOP:
           return "";
         default:
           return label + " ";
@@ -134,7 +130,6 @@ public class UnaryExpr extends UnaryExprOrFormula {
       CLOSURE,
       CARD,
       TRANSPOSE,
-      NOOP,
       PRIME,
       IGNORE
     }

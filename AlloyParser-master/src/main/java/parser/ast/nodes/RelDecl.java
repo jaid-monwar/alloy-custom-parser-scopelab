@@ -1,7 +1,5 @@
 package parser.ast.nodes;
 
-import static parser.util.AlloyUtil.getFirstNonNOOPChild;
-
 import edu.mit.csail.sdg.ast.Decl;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -43,7 +41,7 @@ public abstract class RelDecl extends Node {
   public List<String> getNames() {
     return variables.stream()
         .map(variable -> {
-          Node var = getFirstNonNOOPChild(variable);
+          Node var = variable;
           // The variable is either a VarExpr or a FieldExpr according to ExprHasName in Alloy API.
           if (var instanceof VarExpr) {
             return ((VarExpr) var).getName();

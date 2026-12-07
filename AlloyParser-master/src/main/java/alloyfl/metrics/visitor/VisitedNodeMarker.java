@@ -100,10 +100,7 @@ public class VisitedNodeMarker extends VoidVisitorAdapter<Object> {
   }
 
   public void visit(UnaryExpr n, Object arg) {
-    // Only count meaningful AST Node
-    if (n.getOp() != UnaryExpr.UnaryOp.NOOP) {
-      visited.add(n);
-    }
+    visited.add(n);
     super.visit(n, arg);
   }
 

@@ -6,10 +6,7 @@ import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.Queue;
 import java.util.Set;
-import java.util.stream.Collectors;
 import parser.ast.nodes.Node;
-import parser.ast.nodes.UnaryExpr;
-import parser.ast.nodes.UnaryExpr.UnaryOp;
 
 public class NearestNeighborDownwardReporter {
 
@@ -38,11 +35,6 @@ public class NearestNeighborDownwardReporter {
         break;
       }
     }
-    // Remove NOOP unary expressions.
-    Set<Node> noopNodes = visitedNodes.stream()
-        .filter(node -> node instanceof UnaryExpr && ((UnaryExpr) node).getOp() == UnaryOp.NOOP)
-        .collect(Collectors.toSet());
-    visitedNodes.removeAll(noopNodes);
     return new DistanceReportInfo(getClass().getSimpleName(), foundFault, visitedNodes.size(),
         nodeInfo.getTotalNodeNum());
   }

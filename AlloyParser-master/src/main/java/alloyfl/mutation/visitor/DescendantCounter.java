@@ -31,7 +31,6 @@ import parser.ast.nodes.Run;
 import parser.ast.nodes.SigDecl;
 import parser.ast.nodes.SigExpr;
 import parser.ast.nodes.UnaryExpr;
-import parser.ast.nodes.UnaryExpr.UnaryOp;
 import parser.ast.nodes.UnaryFormula;
 import parser.ast.nodes.VarDecl;
 import parser.ast.nodes.VarExpr;
@@ -148,11 +147,6 @@ public class DescendantCounter implements GenericVisitor<Integer, Map<Node, Inte
   @Override
   public Integer visit(UnaryExpr n, Map<Node, Integer> countMap) {
     int subCount = n.getSub().accept(this, countMap);
-    if (n.getOp() == UnaryOp.NOOP) {
-      // We do not count NOOP unary expressions.
-      countMap.put(n, subCount);
-      return subCount;
-    }
     int res = subCount + 1;
     countMap.put(n, res);
     return res;

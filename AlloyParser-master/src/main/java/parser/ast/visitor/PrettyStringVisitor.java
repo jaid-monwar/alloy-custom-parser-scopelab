@@ -181,9 +181,6 @@ public class PrettyStringVisitor implements GenericVisitor<String, Object> {
   @Override
   public String visit(UnaryExpr n, Object arg) {
     String subAsString = n.getSub().accept(this, arg);
-    if (n.getOp() == UnaryExpr.UnaryOp.NOOP) {
-      return putInMap(n, subAsString);
-    }
     if (n.getOp() == UnaryExpr.UnaryOp.PRIME) {
       return putInMap(n, "(" + subAsString + "')");
     }

@@ -227,8 +227,6 @@ public class DescendantScorePropagator extends VoidVisitorAdapter<Object> {
       collect = true;
     }
     if (collect) {
-      // We record NOOP unary expr so that later we can detect reported node by looking at the
-      // current score and the parent score.
       node2score.put(n, getMaxScore(n));
     }
     super.visit(n, arg);

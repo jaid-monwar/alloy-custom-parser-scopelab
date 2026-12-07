@@ -1,8 +1,5 @@
 package parser.ast.nodes;
 
-import static parser.util.AlloyUtil.findNodeWithType;
-
-import alloyfl.coverage.visitor.CollectNodeOfSameTypeVisitor;
 import edu.mit.csail.sdg.ast.ExprLet;
 import parser.ast.visitor.GenericVisitor;
 import parser.ast.visitor.VoidVisitor;
@@ -34,13 +31,9 @@ public class LetExpr extends ExprOrFormula {
     return var;
   }
 
-  /**
-   * This method returns the let variable of the type VarExpr.  Note that if we do not invoke this
-   * method, then it's possible that the variable is wrapped with NOOP unary expression.
-   */
+  /** The let binding name is represented directly by a VarExpr. */
   public VarExpr getRealVar() {
-    // Let expression only contains a single variable name.
-    return (VarExpr) findNodeWithType(var, VarExpr.class).iterator().next();
+    return (VarExpr) var;
   }
 
   public void setVar(ExprOrFormula var) {

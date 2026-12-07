@@ -25,8 +25,6 @@ import parser.ast.nodes.ModelUnit;
 import parser.ast.nodes.Node;
 import parser.ast.nodes.PredOrFun;
 import parser.ast.nodes.SigDecl;
-import parser.ast.nodes.UnaryExpr;
-import parser.ast.nodes.UnaryExpr.UnaryOp;
 import parser.ast.visitor.PrettyStringVisitor;
 import parser.etc.Names;
 
@@ -73,11 +71,6 @@ public class AlloyUtil {
     List<String> res = new ArrayList<>();
     Node cur = node;
     while (cur != null) {
-      if (res.size() != 0 && cur instanceof UnaryExpr
-          && ((UnaryExpr) cur).getOp() == UnaryOp.NOOP) {
-        cur = cur.getParent();
-        continue;
-      }
       res.add(cur.accept(psv, null));
       if (cur instanceof SigDecl || cur instanceof PredOrFun || cur instanceof Fact
           || cur instanceof Assertion) {
@@ -91,30 +84,6 @@ public class AlloyUtil {
 
   public static String computeNodePathAsString(Node node) {
     return computeNodePathAsString(node, new PrettyStringVisitor());
-  }
-
-  public static Node getFirstNonNOOPChild(Node node) {
-    Node cur = node;
-    while (cur instanceof UnaryExpr) {
-      UnaryExpr unaryExpr = (UnaryExpr) cur;
-      if (unaryExpr.getOp() != UnaryOp.NOOP) {
-        break;
-      }
-      cur = unaryExpr.getSub();
-    }
-    return cur;
-  }
-
-  public static Node getFirstNonNOOPParent(Node node) {
-    Node cur = node;
-    while (cur instanceof UnaryExpr) {
-      UnaryExpr unaryExpr = (UnaryExpr) cur;
-      if (unaryExpr.getOp() != UnaryOp.NOOP) {
-        break;
-      }
-      cur = cur.getParent();
-    }
-    return cur;
   }
 
   public static Node findFirstParentIn(Node child, Set<Node> possibleParents) {
